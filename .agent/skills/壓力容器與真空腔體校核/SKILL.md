@@ -1,5 +1,6 @@
 ---
 name: 壓力容器與真空腔體校核
+security_level: L1
 description: "針對內壓容器、高壓管殼與真空腔體執行壁厚設計、應力校核與外壓挫屈（buckling）穩定性分析，依據 ASME BPVC Section VIII Division 1（UG-27、UG-28、UG-32）與 Roark's Formulas 檢核圓筒殼體、封頭、矩形／平板腔壁撓度、法蘭與 O-ring 密封槽、焊縫接頭係數與安全裕度。當使用者詢問壓力容器壁厚、真空腔體變形與挫屈、外壓校核、腔體視窗或法蘭密封設計時使用。"
 ---
 

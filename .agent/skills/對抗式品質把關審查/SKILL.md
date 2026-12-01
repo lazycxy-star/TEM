@@ -1,6 +1,7 @@
 ---
 name: 對抗式品質把關審查
-description: "針對程式碼、PRD、RFC、設計文件與各類交付成果，執行失效封閉（fail-closed）且無回合上限的審查者–編輯者（Reviewer–Editor）對抗式迴圈。僅在使用者明確要求「對抗式審查」、「品質把關審查」、「雙代理 Reviewer–Editor 迴圈」或「獨立審查者核准」時使用；排除一般單次審查、自我檢查、例行檔案操作及無需修正的純意見回饋請求。"
+security_level: L1
+description: "針對程式碼、PRD、RFC、設計文件與各類交付成果，執行失效封閉（fail-closed）且受回合上限控管（預設 2 輪、最高 3 輪）的審查者–編輯者（Reviewer–Editor）對抗式迴圈。僅在使用者明確要求「對抗式審查」、「品質把關審查」、「雙代理 Reviewer–Editor 迴圈」或「獨立審查者核准」時使用；排除一般單次審查、自我檢查、例行檔案操作及無需修正的純意見回饋請求。"
 ---
 
 # Adversarial Review
@@ -13,7 +14,7 @@ description: "針對程式碼、PRD、RFC、設計文件與各類交付成果，
 - While `BLOCKED`, do not finalize, approve, commit, publish, or externally share the artifact.
 - `APPROVED` is review evidence, not external-action authorization.
 - When reviewing an R2 task at completion, start only after its mandatory one-pass `task-review` is recorded as `Passed`; adversarial approval upgrades the same Review gate and its evidence names both reviews. R0/R1 tasks may enter Required → In Review → Approved directly on an explicit adversarial request, without an automatic ordinary pass. Use the owning Task's current assessment under [Task Review Grading](../../meta/csl-tasks/shared/protocols/task-review-grading.md); do not classify or downgrade it here.
-- Set no total round or cycle limit. Continue by review state under [Review Loop Contract](references/review-loop.md).
+- Enforce a hard round cap per Chief of Staff budget policy: default maximum **2 rounds** (extendable up to **3 rounds** only with explicit user approval for high-risk engineering deliverables). If still `BLOCKED` at the round cap, stop immediately (fail closed), list remaining unresolved findings/risks, and escalate to the user instead of looping indefinitely. Continue within the cap under [Review Loop Contract](references/review-loop.md).
 - Keep the active finding ledger in Reviewer–Editor handoffs; do not write report files during intermediate rounds.
 - Reviewed artifact changes invalidate `APPROVED`; return to `BLOCKED` and resume the same numbered review history.
 - No independent Reviewer: fail closed.

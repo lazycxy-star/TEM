@@ -1,5 +1,6 @@
 ---
 name: 專業簡報生成器
+security_level: L1
 description: "凡涉及 .pptx 或 .potx 檔案（作為輸入、輸出或兩者皆是）時均應使用此技能。涵蓋製作簡報、提案簡報（pitch deck）、投影片；讀取、解析或擷取 .pptx/.potx 文字內容（即使擷取內容將用於郵件或摘要）；編輯、修改、更新既有簡報；合併或拆分投影片；處理範本（.potx）、版面配置、講者備忘錄或註解。只要使用者提及「簡報」、「投影片」、「PPT」、「deck」、「slides」、「presentation」或 .pptx/.potx 檔名，即應觸發此技能。"
 ---
 

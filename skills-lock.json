@@ -41,6 +41,14 @@
       "computedHash": "20881307726dc87b9a1b0b2f9770ae869c2753081faedb5f89249d89a94e30a2",
       "installMode": "copy"
     },
+    "drawing-gdt-review": {
+      "source": "BaratiLab/mechanical-engineering-skills",
+      "commit": "119b1a946e2ea43784f5d045057b59757a1a7dd1",
+      "sourceType": "github",
+      "skillPath": "skills/drawing-gdt-review/SKILL.md",
+      "computedHash": "b33a118fc1edb6d272969a6c245d60ee45ba3497af8f6d6b19e51b380f2f470c",
+      "installMode": "copy"
+    },
     "engineering-calc-report": {
       "source": "BaratiLab/mechanical-engineering-skills",
       "commit": "119b1a946e2ea43784f5d045057b59757a1a7dd1",
@@ -65,12 +73,28 @@
       "computedHash": "9c8adf5a6e8e9afa54a7b94c540617d0d77a6913746d5a1e9d73a1fd58c61dad",
       "installMode": "copy"
     },
+    "material-selection": {
+      "source": "BaratiLab/mechanical-engineering-skills",
+      "commit": "119b1a946e2ea43784f5d045057b59757a1a7dd1",
+      "sourceType": "github",
+      "skillPath": "skills/material-selection/SKILL.md",
+      "computedHash": "097bdce9796f6b7cc9e25880670eb01e6592cc04f3f53c03abc201128fb47fd3",
+      "installMode": "copy"
+    },
     "mechanical-teardown": {
       "source": "BaratiLab/mechanical-engineering-skills",
       "commit": "119b1a946e2ea43784f5d045057b59757a1a7dd1",
       "sourceType": "github",
       "skillPath": "skills/mechanical-teardown/SKILL.md",
       "computedHash": "ef91944f81460750f374268b05d0f608b333e2be97bb62d7d087de2b832597e3",
+      "installMode": "copy"
+    },
+    "pdf": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/pdf/SKILL.md",
+      "computedHash": "c9c58ce1e1c334d4beb50dfe97aee27aee1d074aed17b3aa1df03b8982028200",
       "installMode": "copy"
     },
     "pptx": {

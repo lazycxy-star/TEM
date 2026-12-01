@@ -1,5 +1,6 @@
 ---
 name: 標準作業程序結構化
+security_level: L1
 description: "當使用者需要列出、建立、檢視或遵循標準作業程序（SOP）、作業流程、操作手冊（playbook）、維運手冊（runbook）、工作流程規則或程序文件時使用。只要使用者提及「SOP」、「標準作業程序」、「作業流程」、「操作手冊」、「procedure」、「playbook」、「runbook」或「依 SOP 執行」時皆應觸發此技能。"
 ---
 

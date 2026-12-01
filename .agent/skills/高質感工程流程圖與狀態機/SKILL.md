@@ -1,5 +1,6 @@
 ---
 name: 高質感工程流程圖與狀態機
+security_level: L1
 description: "當使用者需要將 Mermaid 圖表渲染為 SVG、生成高質感視覺化工程圖表，或繪製流程圖（flowchart）、循序圖（sequence diagram）、狀態機圖（state diagram）、類別圖（class diagram）、實體關聯圖（ER diagram）與 XY 圖表時使用。適用於圖表視覺化、主題配色調整與簡報等級的高品質圖表輸出。"
 ---
 
