@@ -1,11 +1,49 @@
-<div align="center">
+# 反重力模板
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+> 專案層級（Project-level）AI 代理指揮中樞與 14 項純文字繁體中文專業技能模板。所有技能皆已移除 `.py`、`.sh`、`.js` 執行腳本，僅保留純文字 `SKILL.md` 與 `references/` 規範檔案。
 
-  <h1>Built with AI Studio</h2>
+## 模板內容（Description）
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **幕僚長**（`.agent/rules/chief-of-staff.md`，Always-on 永遠觸發指揮中樞）
+- **SOP與正式報告專家**
+- **公差分析與幾何尺寸規範**
+- **動態數據與成本試算專家**
+- **可製造性設計審查**
+- **壓力容器與真空腔體校核**
+- **專業簡報生成器**
+- **對抗式品質把關審查**
+- **工程計算書生成器**
+- **標準作業程序結構化**
+- **機械元件選型與校核**
+- **熱流與熱傳計算專家**
+- **結構拆解、FMEA與成本估算**
+- **高質感前端互動介面**
+- **高質感工程流程圖與狀態機**
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## 目錄結構
 
-</div>
+```text
+.agent/
+├── rules/
+│   └── chief-of-staff.md              # 高階全能幕僚長（Always-on 調度憲法）
+└── skills/
+    ├── SOP與正式報告專家/
+    ├── 公差分析與幾何尺寸規範/
+    ├── 動態數據與成本試算專家/
+    ├── 可製造性設計審查/
+    ├── 壓力容器與真空腔體校核/
+    ├── 專業簡報生成器/
+    ├── 對抗式品質把關審查/
+    ├── 工程計算書生成器/
+    ├── 標準作業程序結構化/
+    ├── 機械元件選型與校核/
+    ├── 熱流與熱傳計算專家/
+    ├── 結構拆解、FMEA與成本估算/
+    ├── 高質感前端互動介面/
+    └── 高質感工程流程圖與狀態機/
+```
+
+## 如何啟用為 GitHub Template Repository
+
+1. 推送至 GitHub 後，進入該儲存庫的 **Settings → General**。
+2. 勾選 **Template repository**，即可在未來新專案中點選 **Use this template** 一鍵建立包含幕僚長與 14 項技能的專案。

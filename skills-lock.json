@@ -1,0 +1,109 @@
+{
+  "version": 2,
+  "skills": {
+    "adversarial-review": {
+      "source": "SSBun/csl-agent-kit",
+      "commit": "75dd52720d993f4e0c4524106d8c3b46df306945",
+      "sourceType": "github",
+      "skillPath": "skills/dev/adversarial-review/SKILL.md",
+      "computedHash": "d6f8ec1f178a60e8fcc184a70a8c8f17781fd6a93349a6777791ea5b5f3be885",
+      "installMode": "copy"
+    },
+    "agent-sops": {
+      "source": "SSBun/csl-agent-kit",
+      "commit": "75dd52720d993f4e0c4524106d8c3b46df306945",
+      "sourceType": "github",
+      "skillPath": "skills/meta/agent-sops/SKILL.md",
+      "computedHash": "5572cb4f2eda8b778bad27744ccf208a8e026ed6beb9ae0301777f1a4c6b79c9",
+      "installMode": "copy"
+    },
+    "beautiful-mermaid": {
+      "source": "SSBun/csl-agent-kit",
+      "commit": "75dd52720d993f4e0c4524106d8c3b46df306945",
+      "sourceType": "github",
+      "skillPath": "skills/dev/beautiful-mermaid/SKILL.md",
+      "computedHash": "7bbda56abd53f844bc960ae587f9b654f49844147db0757102f3e738fb8f42ca",
+      "installMode": "copy"
+    },
+    "dfm-review": {
+      "source": "BaratiLab/mechanical-engineering-skills",
+      "commit": "119b1a946e2ea43784f5d045057b59757a1a7dd1",
+      "sourceType": "github",
+      "skillPath": "skills/dfm-review/SKILL.md",
+      "computedHash": "02c61e93bafd58641c54396217e69b59f73f3a62fc20bc7e91ea27bb9fa327b1",
+      "installMode": "copy"
+    },
+    "docx": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/docx/SKILL.md",
+      "computedHash": "20881307726dc87b9a1b0b2f9770ae869c2753081faedb5f89249d89a94e30a2",
+      "installMode": "copy"
+    },
+    "engineering-calc-report": {
+      "source": "BaratiLab/mechanical-engineering-skills",
+      "commit": "119b1a946e2ea43784f5d045057b59757a1a7dd1",
+      "sourceType": "github",
+      "skillPath": "skills/engineering-calc-report/SKILL.md",
+      "computedHash": "8e87a930caf3422cc490463d07f12edda9a58c5e483cb4b539edf3f6638f522a",
+      "installMode": "copy"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "installMode": "copy"
+    },
+    "machine-element-sizing": {
+      "source": "BaratiLab/mechanical-engineering-skills",
+      "commit": "119b1a946e2ea43784f5d045057b59757a1a7dd1",
+      "sourceType": "github",
+      "skillPath": "skills/machine-element-sizing/SKILL.md",
+      "computedHash": "9c8adf5a6e8e9afa54a7b94c540617d0d77a6913746d5a1e9d73a1fd58c61dad",
+      "installMode": "copy"
+    },
+    "mechanical-teardown": {
+      "source": "BaratiLab/mechanical-engineering-skills",
+      "commit": "119b1a946e2ea43784f5d045057b59757a1a7dd1",
+      "sourceType": "github",
+      "skillPath": "skills/mechanical-teardown/SKILL.md",
+      "computedHash": "ef91944f81460750f374268b05d0f608b333e2be97bb62d7d087de2b832597e3",
+      "installMode": "copy"
+    },
+    "pptx": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/pptx/SKILL.md",
+      "computedHash": "e3c37c284de3a271a7e135d0cea5ead7cfaf002b83719d72e958963ccc5dd52f",
+      "installMode": "copy"
+    },
+    "thermal-fluids-calc": {
+      "source": "BaratiLab/mechanical-engineering-skills",
+      "commit": "119b1a946e2ea43784f5d045057b59757a1a7dd1",
+      "sourceType": "github",
+      "skillPath": "skills/thermal-fluids-calc/SKILL.md",
+      "computedHash": "597cc20069c2d9acb6f03ccbe81b28556401d41c69e164e5575e3ffffe186ab6",
+      "installMode": "copy"
+    },
+    "tolerance-stackup": {
+      "source": "BaratiLab/mechanical-engineering-skills",
+      "commit": "119b1a946e2ea43784f5d045057b59757a1a7dd1",
+      "sourceType": "github",
+      "skillPath": "skills/tolerance-stackup/SKILL.md",
+      "computedHash": "e109251dbba318c0f5d1f62d133fbf46fe525e75fdc44d26dcc8fc7bda3d87aa",
+      "installMode": "copy"
+    },
+    "xlsx": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/xlsx/SKILL.md",
+      "computedHash": "5100b54957a73ce2cb55933b224a483793f5f71555a181f287f43f94a9c1e149",
+      "installMode": "copy"
+    }
+  }
+}
