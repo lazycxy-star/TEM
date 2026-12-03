@@ -15,10 +15,11 @@ description: "對尺寸鏈執行一維公差疊加分析（極值法 Worst-case�
    - Enter unequal tolerances as `plus`/`minus` (both positive numbers). The script handles mean shift.
    - `dist`: `normal` for controlled processes (set `cpk`), `uniform` for unknown processes or purchased parts with no data.
    - Convert GD&T to ± equivalents first: position Ø0.2 → ±0.1 radial; flatness/parallelism add as their own rows.
-3. **Run:**
+3. **Run (stdlib-only L2 script, requires L2 confirmation):**
    ```bash
-   python scripts/stackup.py chain.csv --lsl 0.10 --usl 0.60 --out stack
+   python3 scripts/stackup.py chain.csv --lsl 0.10 --usl 0.60 --no-plot
    ```
+   *(Pass `--out stack` to also save `stack.json`; PNG charts are generated automatically only when `matplotlib` is installed.)*
 4. **Interpret**
    - Worst-case OK → done; tolerances can be loosened.
    - Worst-case fails but RSS / MC passes → acceptable for high volume if the processes really are in control; state the predicted ppm.
@@ -28,7 +29,7 @@ description: "對尺寸鏈執行一維公差疊加分析（極值法 Worst-case�
 ## Output format
 - Loop diagram (text) and the chain table
 - Results table: Nominal | Worst-case min/max | RSS min/max | MC ±3σ | Reject ppm
-- Contributor chart (`stack_contrib.png`) and histogram (`stack_hist.png`)
+- Ranked contributor table (`% RSS variance`) — plus optional charts if `matplotlib` is available
 - 2–3 concrete recommendations
 
 ## Limits

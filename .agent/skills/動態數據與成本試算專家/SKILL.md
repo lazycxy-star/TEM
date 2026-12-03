@@ -1,104 +1,34 @@
 ---
 name: 動態數據與成本試算專家
 security_level: L1
-description: "凡以試算表檔案為主要輸入或輸出時皆應使用此技能，涵蓋開啟、讀取、編輯、修正既有 .xlsx、.xlsm、.xltx、.csv 或 .tsv 檔案（如新增欄位、建立動態公式、版面格式化、製作圖表、清理雜亂資料）；從零建立或整合資料產出試算表與成本模型；以及轉換表格檔案格式。只要使用者提及試算表、Excel、.xlsx/.csv 檔名或要求清理重組表格資料時即應觸發；不適用於主要交付物為 Word 文件、HTML 報告、獨立 Python 腳本、資料庫管線或 Google Sheets API 整合之任務。"
+description: "凡以試算表、成本模型、BOM 試算或結構化表格為核心輸入或輸出時皆應使用此技能，涵蓋設計 .xlsx / .csv 表格結構、建立動態 Excel 公式、成本估算模型、敏感度分析表、清理雜亂資料與格式規範。不適用於主要交付物為 Word 文件或獨立後端資料庫之任務。"
 ---
 
-# XLSX creation, editing, and analysis
+# 動態數據與成本試算專家（Web Native L1）
 
-| Task | Approach |
-|---|---|
-| **Create** or **edit** with formulas/formatting | `openpyxl` — see gotchas below |
-| **Bulk data** in or out | `pandas` (`read_excel`, `to_excel`) |
-| **Quick look** at a sheet | `markitdown file.xlsx` — `## SheetName` per sheet; reads `.xlsm` too. No cell coordinates, so don't plan edits from it |
-| **Read** a model (formulas *and* values) | two `load_workbook` passes — see gotchas |
+本技能專注於建立結構嚴謹、公式可連動、零硬編碼誤差的試算表與成本分析模型（已移除網頁環境缺少之 LibreOffice `recalc.py` 與 `openpyxl` 強制安裝指令）。
 
-> `openpyxl`, `pandas`, and `markitdown` are preinstalled — do not run `pip install` first; write the script and import directly. Only if an import fails (or the `markitdown` command is missing): `pip install` the missing package.
+## 1. 網頁版交付模式
 
-> Script paths below are relative to this skill's directory.
+- **結構化 CSV / Markdown 試算表＋完整 Excel 公式表（預設）**：直接產出可直接匯入 Excel／Google Sheets 的 `.csv`（含標準跨欄動態公式）與摘要分析表；或於網頁專案中搭配前端元件建立即時互動試算器。
+- **資料清理與轉換**：可使用網頁環境內建之 Python 3.11 標準庫 `csv`／`json` 處理大型 CSV/TSV（需遵守幕僚長確認規範）。
 
-## Requirements for every output
+## 2. 專業試算表與成本模型設計憲法
 
-- **Professional font** (Arial, Times New Roman) throughout, unless the user says otherwise.
-- **Zero formula errors.** Never ship while `recalc.py` reports `errors_found`; the one exception is under `not_computed` below. If you think an error predates you, prove it: load the *original* with `data_only=True` and look at that cell. An error you introduced looks exactly like one you inherited.
-- **Use formulas, never hardcoded results.** Write `sheet['B10'] = '=SUM(B2:B9)'`, not the Python-computed total. The sheet must recalculate when its inputs change.
-- **Follow the user's spec literally.** Exact tab names, exact column headers, and the formula they spelled out. A redesign that computes something else fails, however elegant.
-- **Document every assumption and hardcoded number** where the reader will see it — a cell comment, or an adjacent cell at a table's end. Cite a real source when one exists (`Source: Company 10-K, FY2024, Page 45, Revenue Note, [SEC EDGAR URL]`); when the number came from the user, say so plainly.
-- **A workbook *you create* for someone to fill in** needs a short legend naming which cells to edit, and one example row of realistic values showing the expected format. Never add such a row to a file you were asked to edit.
-- **Editing an existing file: match its conventions exactly.** They override every guideline here. Find its designated input cells first — a distinct font color, fill, or shading marks them — write only there, and leave every existing formula untouched.
-
-## Recalculate (mandatory whenever the file contains formulas)
-
-openpyxl writes formulas as strings with **no cached values**. Until you recalculate, every
-formula cell reads back as `None` to anything reading cached values — `pandas`,
-`load_workbook(data_only=True)`, and most previewers.
-
-```bash
-python scripts/recalc.py output.xlsx [timeout_seconds]   # default 30
-```
-
-LibreOffice computes the formulas **on a copy**, only their values go into your file, and you get JSON:
-`status` (`success` | `errors_found`), `total_formulas`, `total_errors`, and an
-`error_summary` naming up to 100 cells per error type (`locations_truncated` says how many it
-withheld — trust `total_errors`, not the length of the list). Fix what it names and run it
-again. **JSON with an `error` key instead of a `status` means nothing was recalculated**, and
-only that case exits non-zero — `errors_found` exits 0, so never treat a clean exit as a clean
-workbook.
-
-**A green recalc proves your formulas *evaluate*, not that they are *right*.** An off-by-one
-range or a reference to the wrong row yields a clean, error-free file with wrong numbers.
-Write 2–3 formulas first and check they pull the values you expect, before building out a grid.
-
-**`not_computed` lists formulas LibreOffice cannot evaluate, even on `success`**: a function it lacks
-(`_xlfn.XLOOKUP`, `_xlfn.LET`…) or a link to another workbook (`='[1]Returns Analysis'!$B$2`). They
-keep what they held: after an openpyxl save, nothing until Excel opens it. For their numbers sooner,
-read the original with `data_only=True`; keep the formulas. A sound formula depending on a listed one,
-directly or not, reports `#NAME?` too: leave it and tell the user. A cell that tests one
-(`IFERROR(B1,0)`) gets LibreOffice's fallback, and a kept value may be stale: say so. After editing
-sheet XML, delete each changed formula's `<v>`: a mistake that keeps its value is listed, not reported.
-
-## Choosing formulas that survive verification
-
-LibreOffice implements fewer functions than Excel, and a formula it cannot evaluate has no value
-until Excel opens the file.
-
-- **Prefer Excel-2007-era functions** — `SUMIFS`, `INDEX`, `MATCH`, `IFERROR`, `SUMPRODUCT` — which need no prefix.
-- **Six post-2007 functions work, but only with an `_xlfn.` prefix**, because openpyxl writes your formula into the XML verbatim and Excel stores post-2007 names prefixed (its UI hides the prefix): `_xlfn.TEXTJOIN`, `_xlfn.CONCAT`, `_xlfn.IFS`, `_xlfn.SWITCH`, `_xlfn.MAXIFS`, `_xlfn.MINIFS`. Written bare, each yields `#NAME?`.
-- **Never use `XLOOKUP`, `XMATCH`, `SORT`, `FILTER`, `UNIQUE`, or `SEQUENCE`.** The runtime's LibreOffice cannot evaluate them, and one that can fills only the top-left cell of their result, since an openpyxl-written file has no spill metadata. Use `INDEX`/`MATCH` for lookups, and sort, filter, and de-duplicate in Python before writing the cells.
-- A missing `)` is reported as `unbalanced brackets`. Too few arguments (`=ROUND(A1)`) is not: LibreOffice returns a value, and Excel may offer to repair the file.
-
-## openpyxl gotchas
-
-- **Reading a model takes two loads.** `data_only=True` yields cached values with the formulas gone; the default yields formula strings with no values. One pass cannot give you both.
-- **`data_only=True` is destructive if you save.** That workbook has no formulas left, so saving replaces every one with a literal — permanently.
-- **`data_only=True` on a file openpyxl just wrote returns `None` everywhere** — run `recalc.py` first. (A formula whose result is `""` also reads back as `None`.)
-- **Merged cells: write the top-left anchor only.** Every other cell in the range is a `MergedCell` whose `.value` is read-only.
-- **`.xlsm` loses its macros unless you pass `keep_vba=True`** to `load_workbook`.
-- **A sheet name containing a space must be quoted** in a cross-sheet reference: `='Assumptions Inputs'!$B$5`. Unquoted, it evaluates to `#VALUE!`.
-- **Saving an upload drops its text boxes, shapes and slicers.** First search `xl/drawings/` for `<xdr:sp ` (with the space) and look for an `xl/slicers/` part; if found, tell the user or edit the sheet XML directly.
-- **Nothing mends a malformed workbook**: an unclosed quote in a number format (`'0.00 "USD'`), a defined name starting with `=`, or duplicate or empty table headers are saved as written, and Excel may offer to repair the file.
-- **Partly bold or italic cell text is flattened** unless `load_workbook(rich_text=True)`; such a `.value` is then a `CellRichText`, not a `str`.
-- **Every new formula needs its own `number_format`** (date, %, currency): nothing infers it, so a date shows as `45337` and 30% as `0.3`.
-- **On every new chart set `chart.roundedCorners = False`, `.overlay = False` on its legend and on each title you gave it (`chart.legend`, `chart.title`, `chart.x_axis.title`…), and, if it has axes (not pie or doughnut), `chart.x_axis.delete = False` and `chart.y_axis.delete = False`**, or Excel may draw the title or legend over the plot, round the frame, or draw no axes.
-- **With a `DateAxis`, set `chart.y_axis.crossAx = 500`**, or Excel may offer to repair the file.
-
-## Financial models
-
-Unless the user says otherwise, or the existing file already does something else.
-
-**Color:** blue text (`0,0,255`) for hardcoded inputs and scenario levers · black for formulas ·
-green (`0,128,0`) for links to another sheet · red (`255,0,0`) for links to another file ·
-yellow fill (`255,255,0`) for key assumptions and cells the user should fill in.
-
-**Numbers:** currency `$#,##0`, with the unit named in the header (`Revenue ($mm)`) · zeros
-render as `-`, including in percentages (`$#,##0;($#,##0);-`) · negatives in parentheses ·
-percentages `0.0%`, **stored as fractions** (`0.15` renders `15.0%`; storing `15` renders
-`1500.0%`) · valuation multiples `0.0x` · years as text (`"2024"`, never `2,024`).
-
-**Structure:** every assumption in its own labeled cell, referenced by the formulas that use it
-(`=B5*(1+$B$6)`, never `=B5*1.05`) · formulas consistent across every projection period, since a
-lone edited cell mid-row is the commonest silent error · guard denominators that can be zero.
-
-## Dependencies
-
-`openpyxl`, `pandas`, `markitdown` (pip, preinstalled — install only if an import fails or the command is missing) · LibreOffice (`soffice`, auto-configured for sandboxed environments via `scripts/office/soffice.py`)
+1. **一律使用動態公式，嚴禁寫死計算結果**：
+   - 總計、小計、單價×數量、匯率換算、安全係數與差異率皆須寫成公式（如 `=SUM(B2:B9)`、`=B5*(1+$B$6)`），確保修改任一輸入後全表即時重算。
+   - 所有可能為零的分母皆須防呆（如 `=IFERROR(C5/B5, 0)`）。
+2. **假設參數集中與來源標註**：
+   - 每個假設（匯率、年產量、良率、人工費率、折舊年限）獨立置於具明確標籤的輸入儲存格，公式一律參照該儲存格（不把 `1.05` 或 `32` 寫死在公式裡）。
+   - 每項關鍵輸入皆須於相鄰「備註／來源」欄註明出處（報價單、Datasheet、使用者提供或工程估算）。
+3. **跨平台相容公式白名單**：
+   - 優先使用全版本相容函式：`SUMIFS`、`COUNTIFS`、`INDEX`、`MATCH`、`IFERROR`、`SUMPRODUCT`、`ROUND`。
+   - 避免於相容性要求高的檔案使用新版溢位函式（`XLOOKUP`、`FILTER`、`UNIQUE`、`SORT`），改用 `INDEX/MATCH` 確保 Excel、Google Sheets 與 LibreOffice 零 `#NAME?` 錯誤。
+   - 含空白之跨工作表參照必加單引號（如 `='Assumptions Inputs'!$B$5`）。
+4. **專業財務／工程成本視覺規範**：
+   - **色彩語意**：藍字（`#0000FF`）代表手動輸入參數｜黑字代表同頁公式｜綠字（`#008000`）代表跨頁參照｜黃底（`#FFFF00`）標示待使用者填寫或關鍵假設格。
+   - **數字格式**：金額 `$#,##0`（表頭註明單位如 `成本 (USD)`）、零值顯示 `-`、負數加括號、百分比採 `0.0%`（儲存小數 `0.15` 而非 `15`）、年份採純文字（`"2026"`）。
+5. **交付前必查清單**：
+   - [ ] 無 `#REF!`、`#DIV/0!`、`#VALUE!`、`#NAME?` 潛在風險
+   - [ ] 同列／同欄延伸公式邏輯 100% 一致，無中途被寫死的孤立格
+   - [ ] 關鍵輸入與合計數字已於摘要表中手工覆算核對一致

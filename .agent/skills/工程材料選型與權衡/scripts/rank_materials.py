@@ -56,7 +56,8 @@ def main():
     p.add_argument("--KIC-min", type=float)
     p.add_argument("--exclude", default="", help="comma list of families")
     p.add_argument("--top", type=int, default=8)
-    p.add_argument("--out", default="selection")
+    p.add_argument("--out", default=None, help="optional output prefix for JSON (and PNG if matplotlib is installed)")
+    p.add_argument("--no-plot", action="store_true")
     a = p.parse_args()
 
     fn, formula, desc = INDICES[a.index]
@@ -85,25 +86,30 @@ def main():
     res = {"index": a.index, "formula": formula + (" / Cm" if a.minimize_cost else ""),
            "meaning": desc, "ranked": passed[: a.top], "rejected": rejected}
 
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    colors = {"metal": "#3b6ea5", "polymer": "#e08a2c", "composite": "#2e8b57",
-              "ceramic": "#8e44ad", "natural": "#8b5a2b"}
-    fig, ax = plt.subplots(figsize=(7.5, 5.5))
-    for d in passed:
-        ax.scatter(d["rho"], d["E_GPa"], s=60, color=colors.get(d["family"], "gray"))
-        if d in passed[: a.top]:
-            ax.annotate(d["name"], (d["rho"], d["E_GPa"]), fontsize=7, xytext=(4, 2), textcoords="offset points")
-    ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel("Density (kg/m³)"); ax.set_ylabel("Young's modulus (GPa)")
-    ax.set_title(f"E–ρ chart, top {a.top} by {res['formula']} labelled")
-    for fam, c in colors.items():
-        ax.scatter([], [], color=c, label=fam)
-    ax.legend(fontsize=8)
-    fig.tight_layout(); fig.savefig(f"{a.out}_chart.png", dpi=150)
-    with open(f"{a.out}.json", "w") as f:
-        json.dump(res, f, indent=2)
+    if a.out and not a.no_plot:
+        try:
+            import matplotlib
+            matplotlib.use("Agg")
+            import matplotlib.pyplot as plt
+            colors = {"metal": "#3b6ea5", "polymer": "#e08a2c", "composite": "#2e8b57",
+                      "ceramic": "#8e44ad", "natural": "#8b5a2b"}
+            fig, ax = plt.subplots(figsize=(7.5, 5.5))
+            for d in passed:
+                ax.scatter(d["rho"], d["E_GPa"], s=60, color=colors.get(d["family"], "gray"))
+                if d in passed[: a.top]:
+                    ax.annotate(d["name"], (d["rho"], d["E_GPa"]), fontsize=7, xytext=(4, 2), textcoords="offset points")
+            ax.set_xscale("log"); ax.set_yscale("log")
+            ax.set_xlabel("Density (kg/m³)"); ax.set_ylabel("Young's modulus (GPa)")
+            ax.set_title(f"E–ρ chart, top {a.top} by {res['formula']} labelled")
+            for fam, c in colors.items():
+                ax.scatter([], [], color=c, label=fam)
+            ax.legend(fontsize=8)
+            fig.tight_layout(); fig.savefig(f"{a.out}_chart.png", dpi=150)
+        except ImportError:
+            pass
+    if a.out:
+        with open(f"{a.out}.json", "w", encoding="utf-8") as f:
+            json.dump(res, f, indent=2)
     print(json.dumps(res, indent=2))
 
 

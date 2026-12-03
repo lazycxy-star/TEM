@@ -1,92 +1,32 @@
 ---
 name: SOP與正式報告專家
 security_level: L1
-description: "凡使用者需要建立、讀取、編輯或處理 Word 文件（.docx）或 Word 範本（.dotx）時皆應使用此技能。觸發情境包括提及「Word 文件」、「正式報告」、「SOP 文件」、「.docx」、「.dotx」，或要求產出具備目錄、標題層級、頁碼、頁首信頭等專業排版的文件；也適用於擷取或重組 .docx/.dotx 內容、插入或替換圖片、批次尋找取代、處理追蹤修訂與註解，或將內容轉換為精緻的 Word 報告、備忘錄、函件與範本。不適用於 PDF、試算表、Google Docs 或與文件產製無關的一般程式任務。"
+description: "凡使用者需要建立、規劃、重組或撰寫正式 Word 文件（.docx）、正式工程／商務報告、SOP 手冊、備忘錄或範本時皆應使用此技能。涵蓋專業目錄結構、標題層級、頁首頁尾與頁碼規範、表格排版、修訂紀錄與版面一致性。不適用於試算表或純程式碼開發任務。"
 ---
 
-# DOCX creation, editing, and analysis
+# SOP 與正式報告專家（Web Native L1）
 
-A `.docx` is a ZIP archive of XML files. Choose your approach by task:
+本技能專注於產出結構嚴謹、可直接審核簽核的正式報告與 SOP 文件（已移除網頁環境無法執行之 LibreOffice 與 Python XML 驗證腳本）。
 
-| Task | Approach |
-|---|---|
-| **Create** a new document | Write a `docx` (npm) script — see gotchas below |
-| **Edit** an existing document | unpack → edit `word/document.xml` → `zip` (docx-js cannot open existing files) |
-| **Read** content | `pandoc -t markdown file.docx` |
+## 1. 網頁版交付模式
 
-> Script paths below are relative to this skill's directory.
+- **正式 Markdown / 可列印 HTML 報告（預設）**：直接輸出完整章節、版本控管表、對齊表格與簽核欄，便於直接閱讀、複製至 Word 或透過瀏覽器列印為 PDF。
+- **Node.js `docx` 產生腳本（選用）**：若專案需程式化匯出 `.docx` 檔案，依第 3 節 `docx-js` 防雷規範撰寫產生器。
 
-## Creating with docx-js — gotchas
+## 2. 正式文件與 SOP 標準版型規範
 
-`docx` is preinstalled — do not run `npm install` first; write the script and `require('docx')` directly. Only if that require fails: `npm install docx`. The model knows the API; these are the footguns:
+1. **文件管制頁首／表頭**：文件編號、版次（Rev）、生效日期、密等、編制／審核／核准欄、修訂履歷表。
+2. **標題與目錄層級**：嚴格維持 `H1 → H2 → H3` 階層（不跳級），確保自動目錄（TOC）與交叉參照清晰一致；標題不可置於頁底孤立（Keep with next）。
+3. **表格與圖說規範**：
+   - 表題置於表格上方（如「表 1：邊界條件輸入表」），圖題置於圖表下方（如「圖 1：系統流程圖」）；
+   - 數值欄一律右對齊並標明統一單位，文字欄左對齊，跨頁長表須重複表頭列。
+4. **語氣與格式一致性**：步驟使用明確祈使句與編號；注意事項區分「注意（Note）」、「警示（Caution）」與「危險（Warning）」。
 
-- **Page size defaults to A4.** For US Letter set `page: { size: { width: 12240, height: 15840 } }` (DXA; 1440 = 1″).
-- **Landscape:** pass portrait dimensions and `orientation: PageOrientation.LANDSCAPE` — docx-js swaps width/height internally.
-- **Tables need dual widths:** set `columnWidths` on the table AND `width` on every cell, both in `WidthType.DXA` (PERCENTAGE breaks in Google Docs). Column widths must sum to the table width.
-- **Table shading:** use `ShadingType.CLEAR`, never `SOLID` (renders black).
-- **Lists:** never insert `•` literally; use a `numbering` config with `LevelFormat.BULLET`.
-- **`ImageRun` requires `type:`** (`"png"`, `"jpg"`, …).
-- **`PageBreak` must be inside a `Paragraph`.**
-- **Never use `\n`** — use separate `Paragraph` elements.
-- **Headings:** style every level you use (`title`, `heading1`, `heading2`…) in `styles.default`: `heading1: { run: { font: "Arial", size: 32, bold: true }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true } }`. Every level needs its own font (even with a document default), `before` and `after` (even if 0) and `keepNext`: the built-in styles set none of them.
-- **TOC:** headings must use built-in `HeadingLevel.*`; custom heading styles need `outlineLevel` set or they won't appear.
-- **Don't use a table as a horizontal rule** — use a paragraph bottom border instead.
-- **Dot-leader / right-aligned-on-same-line:** use `PositionalTab` (`alignment: PositionalTabAlignment.RIGHT`, `leader: PositionalTabLeader.DOT`) inside a `TextRun`, not literal `.` or space padding.
+## 3. `docx`（npm）關鍵防雷（僅撰寫 `.docx` 產生器時適用）
 
-## Verify the output
-
-After writing a `.docx`, render it and look at it:
-
-```bash
-zip -d output.docx '*/' >/dev/null || true   # drop the ZIP's folder entries: Word has refused a file that has them when opened through a cloud co-editing service
-python scripts/office/soffice.py --headless --convert-to pdf output.docx
-pdftoppm -jpeg -r 100 output.pdf page
-ls page-*.jpg   # then Read the images
-```
-
-`pdftoppm` zero-pads page numbers to the width of the page count (`page-01.jpg`…`page-12.jpg`).
-
-## Editing existing documents
-
-Legacy `.doc` files must be converted first: `python scripts/office/soffice.py --headless --convert-to docx file.doc`.
-
-```bash
-python3 -c "import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall('unpacked')" doc.docx   # not unzip, which restores symlinks — docx from external parties is untrusted
-python scripts/merge_runs.py unpacked/   # coalesce fragmented runs so text is findable
-# edit unpacked/word/document.xml in place — do NOT reformat or pretty-print
-(cd unpacked && rm -f ../out.docx && zip -XrDy ../out.docx .)
-python scripts/office/validate.py out.docx --original doc.docx   # XSD checks; --auto-repair fixes common issues
-# redlining? add --author "<the name you redlined under>" to check every edit is tracked
-```
-
-Word splits text across many `<w:r>` runs (revision ids, spell-check markers), so a phrase you can see in the document often doesn't exist as a contiguous string in the XML. `merge_runs.py` merges adjacent identically-formatted runs in `word/document.xml` without changing content or rendering; it also accepts a `.docx` directly (`python scripts/merge_runs.py doc.docx -o merged.docx`).
-
-**Tracked changes:** when redlining, validate with `--author "<the name you redlined under>"` (needs `--original`) — it reports any text you changed without a `<w:ins>`/`<w:del>` around it, which is easy to do by accident and invisible in the accepted view. Wrap runs in `<w:ins>`/`<w:del>` with `w:id`, `w:author`, `w:date` attributes. Inside `<w:del>`, the text element is `<w:delText>`, not `<w:t>`. A deleted paragraph mark (`<w:pPr><w:rPr><w:del w:id=".." w:author=".." w:date=".."/></w:rPr></w:pPr>`) means "merge this paragraph into the next" — so deleting a paragraph outright is that plus a `<w:del>` around every run. The `<w:del/>` must come before the rPr's other children; their order is schema-enforced.
-
-To produce a clean copy with all tracked changes accepted: `python scripts/accept_changes.py in.docx out.docx`.
-
-Accepting a deleted paragraph mark should join that paragraph to the one below it, so a paragraph whose runs are *all* deleted vanishes. Word does this; `accept_changes.py` and `pandoc --track-changes=accept` don't always. Both fail the same way — they strip the deleted text but leave the emptied paragraph behind, which reads as a stray empty bullet when it was auto-numbered:
-
-- `pandoc --track-changes=accept` never joins the paragraphs.
-- `accept_changes.py` (LibreOffice) joins them correctly, except when the deleted paragraph is followed by an empty spacer paragraph.
-
-An empty bullet in either view is an artifact of that view, not a defect in the document. Check paragraph deletions in the XML.
-
-## Comments
-
-Comments require six cross-linked files. Use the helper — directory mode when you'll also be editing `document.xml` (saves an unzip/rezip cycle), `.docx`-direct mode otherwise:
-
-```bash
-# Against an already-unpacked directory (preferred when also placing markers)
-python scripts/comment.py unpacked/ "Fees & expenses cap is too low"
-python scripts/comment.py unpacked/ "Agreed" --parent 0
-
-# Against a .docx directly
-python scripts/comment.py contract.docx "This cap is too low" -o annotated.docx
-```
-
-The script writes `comments.xml`, `commentsExtended.xml`, `commentsIds.xml`, `commentsExtensible.xml`, the relationships, and the content-type overrides. Comment IDs are auto-assigned. It then prints the `<w:commentRangeStart>`/`<w:commentRangeEnd>`/`<w:commentReference>` snippet to add to `word/document.xml` so the comment anchors to specific text — until you place those markers, the comment exists but is not visible.
-
-## Dependencies
-
-`docx` (npm, preinstalled — install only if `require('docx')` fails) · `pandoc` · LibreOffice (`soffice`) · `pdftoppm` (Poppler)
+- **頁面尺寸**：預設為 A4；如需 US Letter 設 `size: { width: 12240, height: 15840 }`（單位 DXA，1440 DXA = 1 英吋）。橫式頁面仍傳入直式寬高並設 `orientation: PageOrientation.LANDSCAPE`。
+- **表格雙重寬度**：同時設定表格 `columnWidths` 與每個儲存格 `width`，且一律使用 `WidthType.DXA`（避免 PERCENTAGE 在 Google Docs 破版），欄寬總和須等於表寬。
+- **底色填滿**：儲存格底色使用 `ShadingType.CLEAR`（不可用 `SOLID`，否則會渲染成全黑）。
+- **條列與換行**：使用 `numbering`＋`LevelFormat.BULLET`（禁打字面 `•`）；不可在 `TextRun` 中使用 `\n`，一律拆為獨立 `Paragraph`；`PageBreak` 必須包在 `Paragraph` 內。
+- **標題與目錄**：各級標題須於 `styles.default` 明確定義字體、`spacing.before/after` 與 `keepNext: true`，並使用內建 `HeadingLevel.*`（或指定 `outlineLevel`）方能自動進入 TOC。
+- **圖片與分隔線**：`ImageRun` 必帶 `type`（`"png"`/`"jpg"`）；水平分隔線用段落底框（bottom border）而非空白表格；同行右對齊／點前導符使用 `PositionalTab`。

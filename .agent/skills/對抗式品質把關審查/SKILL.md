@@ -1,62 +1,32 @@
 ---
 name: 對抗式品質把關審查
 security_level: L1
-description: "針對程式碼、PRD、RFC、設計文件與各類交付成果，執行失效封閉（fail-closed）且受回合上限控管（預設 2 輪、最高 3 輪）的審查者–編輯者（Reviewer–Editor）對抗式迴圈。僅在使用者明確要求「對抗式審查」、「品質把關審查」、「雙代理 Reviewer–Editor 迴圈」或「獨立審查者核准」時使用；排除一般單次審查、自我檢查、例行檔案操作及無需修正的純意見回饋請求。"
+description: "針對程式碼、計算書、PRD、RFC、設計文件與各類交付成果，執行失效封閉（fail-closed）且受回合上限控管（預設 2 輪、最高 3 輪）的審查者–編輯者（Reviewer–Editor）對抗式迴圈。僅在使用者明確要求「對抗式審查」、「品質把關審查」、「雙代理 Reviewer–Editor 迴圈」或依幕僚長工程閉環規範觸發時使用；排除一般單次審查、自我檢查與無需修正的純意見回饋。"
 ---
 
-# Adversarial Review
+# 對抗式品質把關審查（Web Native L1）
 
-## Gate Contract
+## 1. 門禁契約（Gate Contract）
 
-- Enter only from an explicit user request; never infer the need from risk, complexity, verification gaps, or another workflow.
-- Start `BLOCKED` with distinct Reviewer and Editor agents.
-- Prefer real isolated subagents for the Reviewer and Editor when the host can dispatch them; fall back to inline role-play with `ISOLATION: simulated` disclosed. Follow [Subagent Dispatch](references/subagent-dispatch.md).
-- While `BLOCKED`, do not finalize, approve, commit, publish, or externally share the artifact.
-- `APPROVED` is review evidence, not external-action authorization.
-- When reviewing an R2 task at completion, start only after its mandatory one-pass `task-review` is recorded as `Passed`; adversarial approval upgrades the same Review gate and its evidence names both reviews. R0/R1 tasks may enter Required → In Review → Approved directly on an explicit adversarial request, without an automatic ordinary pass. Use the owning Task's current assessment under [Task Review Grading](../../meta/csl-tasks/shared/protocols/task-review-grading.md); do not classify or downgrade it here.
-- Enforce a hard round cap per Chief of Staff budget policy: default maximum **2 rounds** (extendable up to **3 rounds** only with explicit user approval for high-risk engineering deliverables). If still `BLOCKED` at the round cap, stop immediately (fail closed), list remaining unresolved findings/risks, and escalate to the user instead of looping indefinitely. Continue within the cap under [Review Loop Contract](references/review-loop.md).
-- Keep the active finding ledger in Reviewer–Editor handoffs; do not write report files during intermediate rounds.
-- Reviewed artifact changes invalidate `APPROVED`; return to `BLOCKED` and resume the same numbered review history.
-- No independent Reviewer: fail closed.
+- **啟動條件**：依使用者明確要求，或依幕僚長第三條「工程閉環」強制階段進入。
+- **預設封閉（Fail-closed）**：審查起始狀態一律為 `BLOCKED`，嚴禁編輯者自我核准（Never self-approve）。
+- **獨立角色分離**：
+  - 優先使用平台隔離子代理；於單一對話網頁環境下採**行內角色隔離（`ISOLATION: simulated`）**，明確區分 `Reviewer`（只讀挑錯）與 `Editor`（最小變更修復），詳見 `references/subagent-dispatch.md`。
+- **回合上限停損（依幕僚長 Token 預算憲法）**：
+  - **預設上限為 2 輪**；僅於重大高風險工程交付且經使用者明示核准時，最高延伸至 **3 輪**。
+  - 若達上限仍存在阻斷項（`BLOCKED`），**立即停止迴圈**，不可無止盡重試消耗 Token；列出未解風險與待裁決清單交由使用者拍板。
+- **狀態失效原則**：任何已核准（`APPROVED`）工件若後續被修改，核准狀態自動失效並退回 `BLOCKED`。
+- **中間過程不落盤**：審查進行中的缺陷台帳（Finding Ledger）保留於對話交接中，不於中繼輪次產生多餘暫存報告檔。
 
-## Roles
+## 2. 角色職責
 
-- **Coordinator:** Pins scope, gate, routing, and verdict; may be Editor, never Reviewer.
-- **Reviewer:** Read-only; separates findings, required outcomes, and optional remedies under the shared principles.
-- **Editor:** Audits adequacy, minimal resolution, blast radius, and proportionality before accepting, narrowing, rejecting, acknowledging, or escalating; never self-approves.
+- **Coordinator（幕僚長）**：鎖定審查範圍、判定準則、回合上限與最終結論。
+- **Reviewer（獨立審查者，唯讀）**：從嚴檢視缺陷，依 `references/review-lenses.md` 切分「阻斷性缺陷（Blocking）」、「必要修正成果」與「可選建議」；不得替編輯者直接代寫定稿。
+- **Editor（編輯修復者）**：依台帳逐項查核影響範圍，提出最小且完整的修正方案並附上驗證證據，交還 Reviewer 覆審。
+- 多方案分歧時，維持 `BLOCKED` 並依 `references/decision-consensus.md` 收斂共識。
 
-Reuse the Reviewer. A replacement receives the complete state, artifact, available diff, round number, and finding IDs.
+## 3. 精簡執行流程（適用 Antigravity 網頁版）
 
-For multiple viable decisions, fixes, or plans, remain `BLOCKED` and use [Decision Consensus Gate](references/decision-consensus.md) before choosing one.
-
-## Workflow
-
-### 0. Resolve dispatch mode
-
-Detect the host's dispatch capability, **verify the dispatch path is actually ready (on Pi: the `pi-agent` carrier is registered and spawnable; on Codex: the host can spawn an agent process)**, record the mode and per-role readiness once per run, and print the dispatch metadata table to the user as the first output of the run — before any role pass — as specified in [Subagent Dispatch](references/subagent-dispatch.md). If all roles are `ready`, enter `SUBAGENT` mode without asking; if any role is `missing`, present the table and ask the user whether to proceed in `INLINE-FALLBACK`, and enter it only on explicit confirmation. Never enter the loop on an unverified dispatch path. The Review Loop Contract, finding ledger, and report format are identical in both modes; `APPROVED` reached under `simulated` isolation carries that caveat.
-
-### 1. Pin the review
-
-Resolve the request, criteria, scope, review base, and non-goals before the first pass. Do not create a report or task record merely to start the review.
-
-Give the Reviewer only task-local evidence:
-
-- request, criteria, and non-goals
-- applicable rules and standards
-- review base, final artifact, and diff when available
-- checks and limitations
-- unrelated changes to preserve
-
-Exclude the Editor's reasoning and proposed answers from the first Reviewer prompt.
-
-### 2. Run the loop
-
-Both roles apply [Shared Principles and Review Lenses](references/review-lenses.md), then execute [Review Loop Contract](references/review-loop.md). Enforce its Finding Validity Gate before accepting a Reviewer verdict or routing work to the Editor.
-
-### 3. Finalize the record
-
-When the loop ends or pauses, write or update one report under [Final Review Report Contract](references/final-review-report.md). Require the owning canonical task ID before writing; if it is unavailable, return to task activation instead of creating an unowned report. Confirm the artifact and available diff before recording `APPROVED`, then add only the final decision and report link to the owning task. For an R2 task, replace its `Passed` gate with `Approved` evidence that retains the completed `task-review` result and adds this report. For R0/R1, record `Approved` from its explicit Required obligation. Relevant artifact or evidence changes return to the owning Task for refreshed self-check, assessment and any mandatory ordinary pass before final approval is recorded. In chat, return the normal task outcome, user-relevant verification, and report link; for a pause, return only the exact pending question or resume condition and the link.
-
-## Maintenance
-
-Keep `evals/trigger_cases.json` passing after routing changes. Run `evals/report_contract_cases.json` after report-workflow changes.
+1. **鎖定審查基準（Pin Scope）**：明確列出本次審查標的、核心檢核項（如數據前後一致性、單位與量綱、安全係數與公式、需求覆蓋率、安全性）、排除項目與回合上限（如 `上限 2 輪`），並宣告隔離模式（`INLINE-FALLBACK / ISOLATION: simulated`）。
+2. **執行對抗迴圈（≤ 2～3 輪）**：依 `references/review-loop.md` 執行 `Reviewer 挑錯 → Editor 修復與舉證 → Reviewer 覆核`，每項缺陷須具明確定位與可驗證事實（Finding Validity Gate），拒絕空泛意見。
+3. **產出最終結論**：依 `references/final-review-report.md` 摘要輸出最終判定（`APPROVED` 或 `BLOCKED — 達回合上限待裁決`）、已關閉缺陷清單、殘餘風險與驗證依據。

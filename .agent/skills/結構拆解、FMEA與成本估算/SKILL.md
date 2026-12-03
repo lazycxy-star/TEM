@@ -27,7 +27,7 @@ explain a decision, and back every number with an observation or a stated estima
 3. **Function structure and requirements.** Write 4–8 user needs as measurable engineering metrics,
    and say how the design meets each one. Then build a function tree (store/convert/transmit/control/
    protect...) and map every part to a function. A part that maps to no function is a finding.
-4. **Fill the spec.** Run `python scripts/teardown.py template > spec.json`. For each part record id,
+4. **Fill the spec.** Run `python3 scripts/teardown.py template > spec.json` (requires L2 confirmation). For each part record id,
    name, qty, subassembly, kind (part / fastener / label / process, e.g. lubrication or regulation), material, process, mass_g, and either
    cost_usd (quote, catalogue price, or a purchased-part estimate) or the process inputs (cycle_s,
    cavities, tooling_usd). Then record the DFA fields:
@@ -38,7 +38,7 @@ explain a decision, and back every number with an observation or a stated estima
    Mark the parts that wear out or fail as `wear_part`, with `depth` (how many parts must come off
    first). If a step takes a known time (regulation, a measured operation), set `time_s` per item
    instead. Times and tables are in `references/dfa_times.md`; cost data is in `references/should_cost.md`.
-5. **Compute.** Run `python scripts/teardown.py analyze spec.json`. Read the output critically:
+5. **Compute.** Run `python3 scripts/teardown.py analyze spec.json`. Read the output critically:
    - **DFA index.** Under 10 % is poor, 20–30 % is typical of good consumer products, and over 40 %
      is excellent.
    - **Elimination candidates.** Check every part that fails the minimum-part test. Each one is a
@@ -54,7 +54,7 @@ explain a decision, and back every number with an observation or a stated estima
    - `opportunities`: each a specific change, its impact, its effort, and the saving per unit
      (negative if it adds cost).
    - `verdict`: 3–4 sentences covering where it wins, where it leaks, and what the next design should do.
-7. **Report.** Run `python scripts/teardown.py report spec.json -o <product>_teardown.html`. Add teardown
+7. **Report.** Run `python3 scripts/teardown.py report spec.json -o <product>_teardown.html`. Add teardown
    photos under `images`; they are embedded in the file, so it stays one self-contained page that
    prints cleanly to PDF. Publish it as an artifact or send the file. In chat, give the five headline
    numbers and the verdict. Do not repeat the report.
@@ -72,24 +72,4 @@ explain a decision, and back every number with an observation or a stated estima
   springs under preload.
 
 ## Related skills
-`dfm-review` (rule-level DFM on one part), `design-review-package` (full FMEA and BOM for your own
-design), `material-selection` (alternatives for a part the teardown flags), `machine-element-sizing`
-(check a gear, spring or bearing you measured), `tolerance-stackup` (a fit you suspect is marginal).
-
-## Examples
-- `examples/cordless_drill.json`: a generic 18 V drill/driver (clamshell, planetary gearbox,
-  slip clutch). [Report](https://baratilab.github.io/mechanical-engineering-skills/examples/mechanical-teardown-drill.html).
-- `examples/automatic_watch.json`: a generic automatic diver's watch with the movement torn down
-  (gear train checked by calculation, pawl-lever winding, lever escapement, keyless works,
-  process steps such as lubrication and regulation with `time_s`). Its exploded view and gear-train
-  figures are drawn by `examples/make_watch_figures.py` and embedded through `images`.
-  [Report](https://baratilab.github.io/mechanical-engineering-skills/examples/mechanical-teardown-watch.html).
-
-Both are illustrative: the structure and mechanics are right, and the masses and costs are labelled
-estimates. Run the tests with `python tests/test_teardown.py`.
-
-## Credits
-The idea of a fixed-spine teardown that ends in a printable HTML report comes from
-[yanliudesign/product-teardown-skill](https://github.com/yanliudesign/product-teardown-skill), which
-does product-strategy teardowns of software. This skill is an independent mechanical-engineering
-counterpart, with its own method, calculator and report.
+`可製造性設計審查`（單一零件製程規則 DFM）、`工程材料選型與權衡`（替代材料篩選）、`機械元件選型與校核`（實測齒輪、彈簧或軸承校核）、`公差分析與幾何尺寸規範`（關鍵配合餘隙校核）。
