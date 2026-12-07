@@ -327,7 +327,7 @@ def _stack(items, unit_fmt, width=560, min_share=0.03):
     tot = sum(v for _, v in items) or 1.0
     big = [(l.replace("_", " "), v) for l, v in items if v / tot >= min_share]
     small = sum(v for _, v in items if v / tot < min_share)
-    items = big + ([("other", small)] if small > 0 else [])
+    items = big + ([("其他", small)] if small > 0 else [])
     x, segs, leg = 0.0, [], []
     for k, (lab, v) in enumerate(items):
         w = width * v / tot
@@ -371,7 +371,7 @@ def _img(path, base):
 
 CSS = """
 :root{--ink:#0f172a;--mut:#475569;--line:#e2e8f0;--acc:#f97316;--nav:#1e3a8a;--bg:#f8fafc}
-*{box-sizing:border-box}body{margin:0;font:15px/1.55 -apple-system,Segoe UI,Inter,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",-apple-system,Segoe UI,Inter,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
 .wrap{max-width:1040px;margin:0 auto;padding:0 28px 60px}
 header.cover{background:linear-gradient(120deg,#0f172a,#1e3a8a 70%);color:#fff;padding:46px 0 34px;margin-bottom:26px}
 header .wrap{padding-bottom:0}.kick{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:#fdba74;font-weight:700}
@@ -409,7 +409,9 @@ def render_html(spec, a, base_dir="."):
     p = spec.get("product") or {}
     money = lambda v: f"${v:,.2f}" if v >= 0 else f"&minus;${-v:,.2f}"
     grams = lambda v: f"{v:,.0f} g"
-    secs = lambda v: f"{v:.0f} s"
+    secs = lambda v: f"{v:.0f} 秒"
+    ap_zh = {"High": "高", "Medium": "中", "Low": "低"}
+    effort_zh = {"low": "低", "med": "中", "medium": "中", "high": "高"}
     n = [0]
 
     def sec(title, body, cls=""):
@@ -418,130 +420,125 @@ def render_html(spec, a, base_dir="."):
 
     chips = "".join(f'<span class="chip">{E(str(x))}</span>' for x in
                     [p.get("category"), p.get("maker"), p.get("model"),
-                     money(p["price_usd"]) if p.get("price_usd") else None,
-                     f'{int(_num(p.get("annual_volume"), DEFAULTS["annual_volume"])):,} / yr (assumed)'] if x)
-    head = (f'<header class="cover"><div class="wrap"><div class="kick">Mechanical teardown</div>'
+                     f'參考售價 {money(p["price_usd"])}' if p.get("price_usd") else None,
+                     f'預估年產量 {int(_num(p.get("annual_volume"), DEFAULTS["annual_volume"])):,} 台／年'] if x)
+    head = (f'<header class="cover"><div class="wrap"><div class="kick">機構拆解與工程成本評估報告</div>'
             f'<h1>{E(p.get("name",""))}</h1><div class="pitch">{E(p.get("pitch",""))}</div>'
             f'<div class="meta">{chips}</div></div></header>')
-    ctp = f'{a["cost_to_price"]*100:.0f} %' if a["cost_to_price"] else "n/a"
-    kp = [(str(a["n_parts"]), f'parts ({a["n_line_items"]} line items)'),
-          (str(a["n_min"]), "theoretical minimum parts"),
-          (f'{a["dfa_index"]*100:.1f} %', "DFA index (best practice > 25 %)"),
-          (secs(a["assembly_time_s"]), "manual assembly time"),
-          (money(a["should_cost_usd"]), f"should-cost, {ctp} of price"),
-          (f'{a["repairability"]:.1f}/10' if a["repairability"] is not None else "n/a", "repairability")]
+    ctp = f'佔售價 {a["cost_to_price"]*100:.0f}%' if a["cost_to_price"] else "未提供售價"
+    kp = [(str(a["n_parts"]), f'總零件數（{a["n_line_items"]} 項 BOM）'),
+          (str(a["n_min"]), "理論最少必要件數（Nmin）"),
+          (f'{a["dfa_index"]*100:.1f}%', "DFA 裝配效率指標（優良 > 25%）"),
+          (secs(a["assembly_time_s"]), "預估手動組裝總工時"),
+          (money(a["should_cost_usd"]), f"估算目標成本（{ctp}）"),
+          (f'{a["repairability"]:.1f} / 10' if a["repairability"] is not None else "未評分", "可維修性評分")]
     kpis = '<div class="kpis">' + "".join(f'<div class="kpi"><div class="v">{v}</div><div class="l">{E(l)}</div></div>'
                                           for v, l in kp) + "</div>"
     body = []
-    # 1 evidence and gallery
+    # 1 檢視範圍與實物佐證
     imgs = []
     for im in spec.get("images") or []:
         src = _img(im.get("path", ""), base_dir)
         if src:
             imgs.append(f'<figure><img src="{src}" alt=""><figcaption>{E(im.get("caption",""))}</figcaption></figure>')
     ev = "".join(f"<li>{E(x)}</li>" for x in p.get("evidence") or [])
-    body.append(sec("What was examined", (f'<div class="gallery">{"".join(imgs)}</div>' if imgs else "")
+    body.append(sec("拆解範圍與實物佐證", (f'<div class="gallery">{"".join(imgs)}</div>' if imgs else "")
                     + (f"<ul>{ev}</ul>" if ev else "")))
-    # 2 requirements and functions
+    # 2 需求規格與功能架構
     req = spec.get("requirements") or []
-    rt = ("<table><tr><th>User need</th><th>Engineering metric</th><th>How the design meets it</th></tr>" +
+    rt = ("<table><tr><th>使用需求</th><th>工程指標</th><th>機構實現方式</th></tr>" +
           "".join(f'<tr><td>{E(r.get("need",""))}</td><td>{E(r.get("metric",""))}</td><td>{E(r.get("how_met",""))}</td></tr>'
                   for r in req) + "</table>") if req else ""
-    body.append(sec("Requirements and function structure",
+    body.append(sec("需求規格與功能樹架構",
                     f'<div class="grid2"><div>{rt}</div><div>{_func_tree(spec.get("functions"))}</div></div>'))
-    # 3 BOM
-    bom = ["<table><tr><th>ID</th><th>Part</th><th class='r'>Qty</th><th>Subassembly</th><th>Material</th>"
-           "<th>Process</th><th class='r'>Mass</th><th class='r'>Cost</th><th>Necessary?</th></tr>"]
+    # 3 物料清單 BOM
+    bom = ["<table><tr><th>編號</th><th>零件名稱</th><th class='r'>數量</th><th>所屬模組</th><th>材料</th>"
+           "<th>製程</th><th class='r'>質量</th><th class='r'>估算成本</th><th>必要件？</th></tr>"]
     for r in sorted(a["parts"], key=lambda r: (r["subassembly"], r["id"])):
         bom.append(f'<tr><td class="pid">{E(r["id"])}</td><td>{E(r["name"])}</td><td class="r">{r["qty"]}</td>'
                    f'<td>{E(r["subassembly"])}</td><td>{E(r["material"])}</td><td>{E(r["process"].replace("_"," "))}</td>'
                    f'<td class="r">{_g(r["mass_g"])}</td><td class="r">{money(r["cost_usd"])}</td>'
-                   f'<td class="{"yes" if r["necessary"] else "no"}">{"yes" if r["necessary"] else "no"}</td></tr>')
+                   f'<td class="{"yes" if r["necessary"] else "no"}">{"是" if r["necessary"] else "否"}</td></tr>')
     bom.append("</table>")
-    body.append(sec("Bill of materials", "".join(bom)))
-    # 4 materials and processes
-    body.append(sec("Materials and processes",
-                    '<div class="grid2"><div><h3>Mass by material</h3>' + _stack(list(a["mass_by_material"].items()), grams)
-                    + '</div><div><h3>Cost by process</h3>' + _stack(list(a["cost_by_process"].items()), money) + "</div></div>"))
-    # 5 DFA
+    body.append(sec("物料清單（BOM）與零件成本明細", "".join(bom)))
+    # 4 材料與製程分佈
+    body.append(sec("材料質量與製程成本分佈",
+                    '<div class="grid2"><div><h3>各材料質量佔比</h3>' + _stack(list(a["mass_by_material"].items()), grams)
+                    + '</div><div><h3>各製程成本佔比</h3>' + _stack(list(a["cost_by_process"].items()), money) + "</div></div>"))
+    # 5 可裝配性設計 DFA
     cand = "".join(f'<tr><td class="pid">{E(c["id"])}</td><td>{E(c["name"])}</td><td class="r">{c["qty"]}</td>'
-                   f'<td class="r">{c["time_s"]:.1f} s</td></tr>' for c in a["elimination_candidates"][:10])
-    joints = ", ".join(f"{k.replace('_',' ')} x{v}" for k, v in a["joints"].items())
-    dfa = (f'<div class="grid2"><div>{_gauge(a["dfa_index"]*100, 0, 60, label="DFA index %")}'
-           f'<p class="mut">E = 3 &times; N<sub>min</sub> / T = 3 &times; {a["n_min"]} / {a["assembly_time_s"]:.0f} s = '
-           f'<b>{a["dfa_index"]*100:.1f} %</b>. Joints: {E(joints)}. {a["fasteners"]} fasteners.</p>'
-           f'<h3>Assembly time by line item</h3>'
+                   f'<td class="r">{c["time_s"]:.1f} 秒</td></tr>' for c in a["elimination_candidates"][:10])
+    joints = "、".join(f"{k.replace('_',' ')} ×{v}" for k, v in a["joints"].items())
+    dfa = (f'<div class="grid2"><div>{_gauge(a["dfa_index"]*100, 0, 60, label="DFA 裝配效率 %")}'
+           f'<p class="mut">E = 3 &times; N<sub>min</sub> / T = 3 &times; {a["n_min"]} / {a["assembly_time_s"]:.0f} 秒 = '
+           f'<b>{a["dfa_index"]*100:.1f}%</b>。結合方式：{E(joints)}；緊固件總計 {a["fasteners"]} 件。</p>'
+           f'<h3>各料件組裝工時排序</h3>'
            + _bars([(f'{r["id"]} {r["name"]}', r["time_s"]) for r in sorted(a["parts"], key=lambda r: -r["time_s"])],
                    secs, color="#14b8a6")
-           + f'</div><div><h3>Parts that are not theoretically necessary</h3><table><tr><th>ID</th><th>Part</th>'
-             f'<th class="r">Qty</th><th class="r">Time</th></tr>{cand}</table>'
-             f'<p class="mut">Boothroyd test: a part must stay separate only if it moves relative to the others, '
-             f'needs a different material, or must come apart for assembly or service.</p></div></div>')
-    body.append(sec("Design for assembly", dfa))
-    # 6 should-cost
-    ctxt = (f'Parts {money(a["parts_cost_usd"])} + assembly labour {money(a["labor_usd"])} = '
+           + f'</div><div><h3>理論可整合／精簡之候選零件</h3><table><tr><th>編號</th><th>零件名稱</th>'
+             f'<th class="r">數量</th><th class="r">組裝工時</th></tr>{cand}</table>'
+             f'<p class="mut">Boothroyd 必要件判定準則：僅當零件具相對運動、須採用異種材料，或因組裝／維修拆卸需求而不可合併時，才屬理論必要獨立件。</p></div></div>')
+    body.append(sec("可裝配性設計分析（DFA）", dfa))
+    # 6 目標成本 Should-cost
+    ctxt = (f'零件成本 {money(a["parts_cost_usd"])} ＋ 組裝人工 {money(a["labor_usd"])} ＝ '
             f'<b>{money(a["should_cost_usd"])}</b>'
-            + (f', {ctp} of the {money(a["price_usd"])} retail price' if a["price_usd"] else "") +
-            f'. {a["pareto80_items"]} of {a["n_line_items"]} line items make 80 % of parts cost.')
-    body.append(sec("Should-cost", f'<p>{ctxt}</p>' + _bars([(f'{r["id"]} {r["name"]}', r["cost_usd"]) for r in a["parts"]],
+            + (f'（佔參考售價 {money(a["price_usd"])} 之 {a["cost_to_price"]*100:.0f}%）' if a["price_usd"] else "") +
+            f'。其中前 {a["pareto80_items"]} 項（總計 {a["n_line_items"]} 項 BOM）即佔據 80% 零件成本。')
+    body.append(sec("目標成本結構分析（Should-Cost）", f'<p>{ctxt}</p>' + _bars([(f'{r["id"]} {r["name"]}', r["cost_usd"]) for r in a["parts"]],
                                                             money, width=900, color="#f97316")
-                    + '<p class="mut">Estimates from mass, indicative material prices, machine rates and amortised tooling '
-                      '(or given quotes). Use for ranking and comparison, not for quoting.</p>'))
-    # 7 design signals
+                    + '<p class="mut">註：成本係依零件質量、參考原料單價、機台費率與模具攤提（或實測報價）估算，適用於設計排序與降本比對，不可直接作為正式採購報價依據。</p>'))
+    # 7 設計亮點與借鏡訊號
     ds = "".join(f'<div class="card"><b>{E(d.get("title",""))}</b><div>{E(d.get("evidence",""))}</div>'
                  f'<div class="mut">{E(d.get("why",""))}</div></div>' for d in spec.get("design_signals") or [])
-    body.append(sec("Design decisions worth copying", ds))
-    # 8 repairability
+    body.append(sec("關鍵設計決策與工程借鏡", ds))
+    # 8 可維修性評估
     if a["repairability"] is not None:
         rp = "".join(f'<tr><td>{E(x["name"])}</td><td>{E(x["joint"].replace("_"," "))}</td><td class="r">{x["depth"]}</td>'
                      f'<td class="r">{x["score"]:.1f}</td></tr>' for x in a["repair_parts"])
-        body.append(sec("Repairability", _gauge(a["repairability"], 0, 10, label="score / 10") +
-                        f'<table><tr><th>Wear / failure part</th><th>Held by</th><th class="r">Parts removed first</th>'
-                        f'<th class="r">Score</th></tr>{rp}</table>'))
-    # 9 FMEA
+        body.append(sec("可維修性評估（Repairability）", _gauge(a["repairability"], 0, 10, label="評分 / 10") +
+                        f'<table><tr><th>易損／耗材零件</th><th>固定方式</th><th class="r">前置拆卸層數</th>'
+                        f'<th class="r">單項得分</th></tr>{rp}</table>'))
+    # 9 FMEA 失效模式分析
     if a["fmea"]:
-        fr = "".join(f'<tr><td><span class="tag {f["AP"]}">{f["AP"]}</span></td><td>{E(f.get("item",""))}</td>'
+        fr = "".join(f'<tr><td><span class="tag {f["AP"]}">{ap_zh.get(f["AP"], f["AP"])}</span></td><td>{E(f.get("item",""))}</td>'
                      f'<td>{E(f.get("mode",""))}</td><td>{E(f.get("effect",""))}</td><td>{E(f.get("cause",""))}</td>'
                      f'<td class="r">{f["S"]}/{f["O"]}/{f["D"]}</td><td class="r"><b>{f["RPN"]}</b></td>'
                      f'<td>{E(f.get("action",""))}</td></tr>' for f in a["fmea"])
-        body.append(sec("Failure modes", '<table><tr><th>AP</th><th>Item</th><th>Mode</th><th>Effect</th><th>Cause</th>'
-                        f'<th class="r">S/O/D</th><th class="r">RPN</th><th>Action</th></tr>{fr}</table>'))
-    # 10 benchmark
+        body.append(sec("失效模式與效應分析（FMEA）", '<table><tr><th>優先級</th><th>對象項目</th><th>失效模式</th><th>失效效應</th><th>可能原因</th>'
+                        f'<th class="r">S/O/D</th><th class="r">RPN</th><th>建議對策</th></tr>{fr}</table>'))
+    # 10 競品標竿對比
     b = spec.get("benchmark") or {}
     if b.get("dimensions") and b.get("products"):
-        bt = "<table><tr><th>Product</th>" + "".join(f"<th>{E(d)}</th>" for d in b["dimensions"]) + "</tr>"
+        bt = "<table><tr><th>對比產品</th>" + "".join(f"<th>{E(d)}</th>" for d in b["dimensions"]) + "</tr>"
         for prd in b["products"]:
             bt += f'<tr><td><b>{E(prd.get("name",""))}</b></td>' + "".join(f"<td>{E(str(v))}</td>" for v in prd.get("values", [])) + "</tr>"
-        body.append(sec("Benchmark", bt + "</table>"))
-    # 11 opportunities
+        body.append(sec("標竿產品規格對比", bt + "</table>"))
+    # 11 再設計與降本機會
     op = spec.get("opportunities") or []
     if op:
-        ot = ("<table><tr><th>Opportunity</th><th>Change</th><th>Impact</th><th>Effort</th><th class='r'>Saving / unit (negative = adds cost)</th></tr>"
+        ot = ("<table><tr><th>改善機會</th><th>設計變更內容</th><th>預期效益</th><th>導入難度</th><th class='r'>單台預估節省（負值為增本）</th></tr>"
               + "".join(f'<tr><td><b>{E(o.get("title",""))}</b></td><td>{E(o.get("change",""))}</td><td>{E(o.get("impact",""))}</td>'
-                        f'<td>{E(str(o.get("effort","")))}</td><td class="r">{money(_num(o.get("savings_usd")))}</td></tr>'
+                        f'<td>{E(effort_zh.get(str(o.get("effort","")).lower(), str(o.get("effort",""))))}</td><td class="r">{money(_num(o.get("savings_usd")))}</td></tr>'
                         for o in op) + "</table>")
         sav = sum(max(0.0, _num(o.get("savings_usd"))) for o in op)
         add = sum(min(0.0, _num(o.get("savings_usd"))) for o in op)
-        note = (f'Cost-down moves together: {money(sav)} per unit ({100*sav/max(a["should_cost_usd"],1e-9):.1f} % of should-cost; '
-                f'savings can overlap).')
+        note = (f'合計降本項目潛力：每台最高約 {money(sav)}（佔估算目標成本 {100*sav/max(a["should_cost_usd"],1e-9):.1f}%；部分項目效益可能重疊）。')
         if add < 0:
-            note += f' Upgrades that add cost: {money(-add)} per unit.'
-        body.append(sec("Redesign opportunities", ot + f'<p class="mut">{note}</p>'))
+            note += f' 品質升級增本項目合計：每台 {money(-add)}。'
+        body.append(sec("再設計與降本改善機會", ot + f'<p class="mut">{note}</p>'))
     if spec.get("verdict"):
-        body.append(sec("Engineering verdict", f'<p>{E(spec["verdict"])}</p>', cls="verdict"))
+        body.append(sec("工程審查總結建議", f'<p>{E(spec["verdict"])}</p>', cls="verdict"))
     if a["assumptions"]:
-        body.append(sec("Assumptions applied by the calculator", "<ul>" + "".join(f"<li>{E(x)}</li>" for x in a["assumptions"]) + "</ul>"))
-    foot = ('<footer>Generated by the <b>mechanical-teardown</b> skill · '
-            '<a href="https://github.com/BaratiLab/mechanical-engineering-skills">Mechanical Engineering Skills</a> · '
-            'figures are engineering estimates from observation</footer>')
-    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>Teardown: {E(p.get("name",""))}</title><style>{CSS}</style></head><body>{head}<div class="wrap">{kpis}'
+        body.append(sec("計算引擎採用之預設假設與備註", "<ul>" + "".join(f"<li>{E(x)}</li>" for x in a["assumptions"]) + "</ul>"))
+    foot = ('<footer>本報告由企業內部工程拆解與成本分析工具產製 · 數據係基於實測觀察與標準製程費率估算，僅供內部研發設計審查使用</footer>')
+    return (f'<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>機構拆解評估報告：{E(p.get("name",""))}</title><style>{CSS}</style></head><body>{head}<div class="wrap">{kpis}'
             + "".join(body) + foot + "</div></body></html>")
 
 
 # ----------------------------------------------------------------------------- CLI
 def load(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -553,12 +550,12 @@ def main(argv=None):
     a2 = sub.add_parser("report"); a2.add_argument("spec"); a2.add_argument("-o", "--out", default="teardown_report.html")
     args = ap.parse_args(argv)
     if args.cmd == "template":
-        print(json.dumps(template(), indent=2)); return 0
+        print(json.dumps(template(), indent=2, ensure_ascii=False)); return 0
     spec = load(args.spec)
     a = analyze(spec)
     if args.cmd == "analyze":
-        print(json.dumps(a, indent=2, default=str) if args.json else text_summary(a)); return 0
-    with open(args.out, "w") as f:
+        print(json.dumps(a, indent=2, default=str, ensure_ascii=False) if args.json else text_summary(a)); return 0
+    with open(args.out, "w", encoding="utf-8") as f:
         f.write(render_html(spec, a, os.path.dirname(os.path.abspath(args.spec))))
     print(text_summary(a)); print(f"\nreport -> {args.out}")
     return 0

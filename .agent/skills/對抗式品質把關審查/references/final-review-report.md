@@ -1,58 +1,39 @@
-# Final Review Report Contract
+# 對抗式審查結案報告規範（Web Native）
 
-Maintain at most one Markdown report per review at `.csl-agent-kit/tasks/artifacts/<task-id>/reports/adversarial-review.md`（目标布局；过渡期继承 owning Task 的实际存储根，不双写）, where `<task-id>` is the owning canonical task ID.
+本規範定義「對抗式品質把關審查」達成終止狀態（`APPROVED`、`NEEDS_USER`、`BLOCKED`、`STALLED` 或 `USER_STOP`）後之結案摘要格式。
 
-## Lifecycle
+## 1. 輸出位置（網頁版預設）
 
-1. Do not create or update a report during active Reviewer–Editor rounds. Carry the full ledger in agent handoffs.
-2. Write the report when the review reaches `APPROVED`, `NEEDS_USER`, `BLOCKED`, `STALLED`, or `USER_STOP`.
-3. Require the owning canonical task before writing. On first write, set `created` to the current `YYYY-MM-DD`, set `task` to its ID, and set `review_cycles` to the total Reviewer passes including the terminal or pause pass.
-4. Reuse the same file after a resumed review, preserve `created`, and update `review_cycles` cumulatively. Draft, pause, approval, supersession, or resume never moves the report. If an approved artifact changes, mark the existing decision `SUPERSEDED` before resuming and do not present it as current.
-5. Add one final decision and the relative `../artifacts/<task-id>/reports/adversarial-review.md` link to the owning task. If no owning task is available, return to task activation without writing a report.
+- **預設行內輸出**：於網頁對話中直接呈現精簡之「審查結案摘要」，不強制寫入特定隱藏路徑。
+- **專案歸檔（選用）**：僅當使用者明確要求將審查紀錄存檔時，寫入使用者指定之專案路徑（預設 `docs/reviews/<任務名稱>-review.md`），且同一審查僅維護單一檔案，不重複建檔。
 
-## Required Format
+## 2. 生命週期原則
+
+1. 審查進行中的 Reviewer–Editor 往返僅保留於當次推理交接，不提前產出結案報告。
+2. 達到終止狀態（`APPROVED`、`NEEDS_USER`、`BLOCKED`、`STALLED`、`USER_STOP`）後才輸出結案摘要。
+3. 若已核准之交付件後續發生實質修改，原決議自動失效（`SUPERSEDED`），須重新審查後更新結論。
+4. 嚴格遵守幕僚長審查輪次上限（預設最多 **2 輪**，高風險任務經確認最高 **3 輪**）；達上限仍 `BLOCKED` 須立即停工並條列殘餘風險交由使用者裁決。
+
+## 3. 標準結案摘要格式
 
 ```markdown
----
-created: <YYYY-MM-DD>
-task: <task-slug>
-review_cycles: <positive integer>
----
+### 對抗式審查結案摘要（共 <N> 輪）
 
-# <title>
-
-Topic: <question or decision>
-
-> **E1:** <Editor's initial reasoning or implementation>
->
-> **R1:** <Reviewer's response>
->
-> **E2:** <Editor's next response or change>
->
-> **R2:** <Reviewer's next response>
-
-**Conclusion:** <final resolution for this topic>
-
-<Repeat Topic blocks only for other material topics.>
+**審查主題**：<關鍵爭議或把關項目>
+> **E1**：<編輯者初版方案或推導>
+> **R1**：<審查者指出之缺失、風險或確認意見>
+> **E2**：<編輯者修正內容>
+> **R2**：<審查者複核結果>
+**結論**：<該項最終處置>
 
 ---
 
-**Final decision:** `APPROVED | NEEDS_USER | BLOCKED | STALLED | USER_STOP | SUPERSEDED`
-
-**Outcome:** <plain-language result>
-
-**Remaining:** <none, exact user question, or objective resume condition>
+- **最終判定**：`APPROVED | NEEDS_USER | BLOCKED | STALLED | USER_STOP`
+- **審查結果**：<一句話說明最終交付狀態>
+- **待決事項／殘餘風險**：<無，或明確需使用者確認之問題>
 ```
 
-- Require `task`; it must equal the owning task directory name.
-- Treat `review_cycles` as metadata only; do not add round-history sections to the body.
-- Group the body by human-readable topics. Within each topic, use `En` for the Editor state presented to review pass `n` and `Rn` for that Reviewer's response.
-- Summarize every material exchange that changed, challenged, or confirmed the topic. Preserve disagreement without copying raw prompts or transcripts.
-- Keep a single viewpoint on the same line as its `En` or `Rn` label. When one turn has multiple independent viewpoints, place list items below the label inside the same quote block.
-- Use one quote block and one `Conclusion` per topic. Use backticks only for exact statuses, identifiers, commands, or code terms.
-- Use one horizontal rule before the body-level final decision. Do not add tables, emoji, finding IDs, extra discussion headings, intermediate states, Reviewer identities, fingerprints, routine paths, duplicated summaries, or technical appendices.
-- If no material discussion occurred, replace all Topic blocks with one sentence stating that fact.
+## 4. 呈現紀律
 
-## User-Facing Handoff
-
-On approval, give only the normal task result, user-relevant verification, and report link. On a pause, give only the exact question or resume condition and the report link. Do not narrate review mechanics unless the user asks.
+- 審查通過（`APPROVED`）時，優先直接呈現最終交付成果與關鍵驗證結果，僅於必要時附上極精簡的把關結論，避免冗長敘述審查流程細節。
+- 審查暫停或阻斷（`NEEDS_USER` / `BLOCKED`）時，必須列出具體缺失項目、影響範圍與明確的下一步裁決選項。

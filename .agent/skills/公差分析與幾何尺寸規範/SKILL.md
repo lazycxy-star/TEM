@@ -1,7 +1,7 @@
 ---
 name: 公差分析與幾何尺寸規範
 security_level: L2
-description: "對尺寸鏈執行一維公差疊加分析（極值法 Worst-case、均方根法 RSS、蒙地卡羅模擬 Monte Carlo），排序各公差項影響權重，並依據間隙規格預估不良率。當使用者詢問公差分析、公差堆疊、間隙與干涉校核、零件配合餘隙或如何分配幾何尺寸公差時使用。"
+description: "對一維尺寸鏈執行數學公差疊加分析（極值法 Worst-case、均方根法 RSS、蒙地卡羅模擬 Monte Carlo），排序各公差項變異貢獻權重並預估間隙／干涉不良率（ppm）。當使用者進行公差堆疊計算、配合餘隙定量驗證或公差重分配時使用。（若為 2D 工程圖檢圖、紅線批註或 ASME Y14.5 符號合規審查，請改用『工程圖面與GD&T審查』）"
 ---
 
 # Tolerance Stack-up
@@ -34,3 +34,7 @@ description: "對尺寸鏈執行一維公差疊加分析（極值法 Worst-case�
 
 ## Limits
 1-D linear stacks only. For 2-D/3-D stacks (angular errors, chains with rotation), linearize with sensitivity coefficients: enter `direction` as the partial derivative ∂gap/∂xᵢ instead of ±1, and say so in the report.
+
+## 正式計算書格式
+當使用者需要可簽核之正式公差計算書時，請直接套用共用範本 `.agent/references/calc_report_template.md` 編排章節。
+

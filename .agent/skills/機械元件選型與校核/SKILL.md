@@ -43,3 +43,5 @@ Method: <method string from JSON>
 - Gear results are Lewis screening only; say that AGMA 2001 / ISO 6336 is required for final design.
 - Weld bending requires the weld-group unit properties; see `references/weld_groups.md`.
 - Never report a safety factor without stating the failure criterion it refers to.
+- **正式工程計算書交付**：當使用者需要可歸檔／可簽核之完整工程計算書時，請直接依共用範本 `.agent/references/calc_report_template.md` 組織十章節報告，無需額外徵召其他報告技能。
+

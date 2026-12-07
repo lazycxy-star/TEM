@@ -1,7 +1,7 @@
 ---
 name: 工程圖面與GD&T審查
 security_level: L1
-description: "審查機械工程圖面（PDF、圖片或 DXF）之尺寸標註錯誤、過約束／欠約束、GD&T 形位公差誤用、基準（Datum）設定問題、標題欄與加工註記缺漏，以及 ASME Y14.5 / ISO GPS 標準合規性，並輸出依嚴重程度排序的問題清單與修改建議。當使用者要求檢圖、審圖、紅線批註（red-line）或確認 GD&T 標註時使用。"
+description: "審查 2D 機械工程圖面（PDF、圖片或 CAD 截圖）之尺寸標註錯誤、過約束／欠約束、GD&T 形位公差誤用、基準（Datum）設定、標題欄與加工註記缺漏，以及 ASME Y14.5 / ISO GPS 標準合規性，輸出依嚴重度排序的紅線問題清單與修改建議。（若需進行一維尺寸鏈數值疊加計算 WC/RSS/MC，請改用『公差分析與幾何尺寸規範』）"
 ---
 
 # Drawing & GD&T Review
@@ -23,5 +23,6 @@ description: "審查機械工程圖面（PDF、圖片或 DXF）之尺寸標註�
    - Flatness or straightness tolerance must be tighter than the size tolerance (Rule #1, Y14.5).
    - Profile without datums controls form only. Check whether location was intended.
    - Runout and concentricity: Y14.5-2018 removed concentricity and symmetry. Recommend position or profile instead.
-6. **Tolerance reasonableness.** Flag tolerances tighter than the process can hold (see `dfm-review`'s process tables), and tolerances that are loose on mating features.
-7. **Output**: a table sorted by severity, then a short summary (counts by severity and the top 3 fixes). If asked for a red-line, annotate the page PNG with numbered balloons (PIL) that match the table rows.
+6. **Tolerance reasonableness.** Flag tolerances tighter than the process can hold (see `可製造性設計審查` process capability tables), and tolerances that are loose on mating features.
+7. **Output**: a table sorted by severity (`Sheet/View/Zone | Issue | Severity | Standard/Rule | Quantified Fix`), then a short summary (counts by severity and the top 3 fixes).
+

@@ -25,3 +25,5 @@ description: "運用 Ashby 選材法進行工程材料篩選與權衡——將�
 ## Notes
 - The database (`references/materials.csv`) holds typical mid-range values for screening. Before final design, use supplier datasheets or MMPDS values.
 - Users can add rows to the CSV. Keep its units: GPa, kg/m³, MPa, $/kg.
+- **正式工程計算書交付**：當使用者需要可歸檔／可簽核之選材論證報告時，請依共用範本 `.agent/references/calc_report_template.md` 組織章節與假設來源。
+
